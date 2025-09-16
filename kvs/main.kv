@@ -1,0 +1,529 @@
+<BaseScreen>:
+    MDNavigationLayout:
+        MDScreenManager:
+            MDScreen:
+                MDFloatLayout: 
+                    size_hint: 1, 1
+                    MDBoxLayout: 
+                        size_hint: 1, 1
+                        orientation: "vertical"
+
+                        MDTopAppBar:
+                            type: "small"
+                            size_hint_x: 0.99
+                            pos_hint: {"center_x": .5}
+
+                            MDTopAppBarLeadingButtonContainer:
+
+                                MDActionTopAppBarButton:
+                                    icon: "menu"
+                                    on_release: nav_drawer.set_state("toggle")
+
+                            MDTopAppBarTitle:
+                                text: "Journal Diary"
+                                halign: "left"
+
+                            MDTopAppBarTrailingButtonContainer:
+
+                                MDActionTopAppBarButton:
+                                    icon: "account-circle-outline"
+
+                        MDBoxLayout :
+                            size_hint: 1, 1
+                            MDScreenManager:
+                                id: baseSM
+                                HomeScreen :
+                                    name : "home"                     
+
+                        MDNavigationBar:
+                            on_switch_tabs: app.on_switch_tabs(*args)
+
+                            MDNavigationItem:
+                                active: True
+
+                                MDNavigationItemIcon:
+                                    icon: "home"
+                            
+                            MDNavigationItem:
+
+                                MDNavigationItemIcon:
+                                    icon: "account"
+
+                            MDNavigationItem:
+
+                                MDNavigationItemIcon:
+                                    icon: "cog"
+
+                    MDButton: 
+                        style: "tonal"                        
+                        pos_hint: {"center_x": 0.8, "center_y": 0.2}
+                        on_release: app.screenswitch("write")
+
+                        MDButtonIcon:
+                            icon: "plus"
+
+                        MDButtonText:
+                            text: "Create"      
+
+        MDNavigationDrawer:
+            id: nav_drawer
+            radius: 0, dp(16), dp(16), 0
+
+            MDNavigationDrawerMenu:
+
+                MDNavigationDrawerLabel:
+                    text: "Journal Diary"
+
+                MDNavigationDrawerItem:
+
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: "account"
+
+                    MDNavigationDrawerItemText:
+                        text: "Inbox"
+
+                    MDNavigationDrawerItemTrailingText:
+                        text: "24"
+
+                MDNavigationDrawerDivider:
+
+<HomeScreen> :
+    MDBoxLayout :
+        orientation: "vertical"
+        MDBoxLayout:
+            size_hint: 1, None
+            height: dp(10)
+        MDBoxLayout :
+            padding: dp(10)
+            size_hint: 1, None
+            height: "50dp"
+
+            MDSegmentedButton:
+                size_hint_x: 0.3
+
+                MDSegmentedButtonItem:
+                    active: True
+
+                    MDSegmentButtonLabel:
+                        text: "All"
+
+                MDSegmentedButtonItem:
+
+                    MDSegmentButtonLabel:
+                        text: "Starred"
+            
+            MDBoxLayout: 
+                size_hint_x: 0.4
+            
+            MDBoxLayout: 
+                size_hint_x: None
+                width: self.minimum_width                                
+                MDIconButton:
+                    icon: "land-rows-horizontal"
+                    style: "standard"
+                    on_release: root.set_list_view()
+
+                MDIconButton:
+                    icon: "view-grid-outline"
+                    style: "standard"
+                    #on_release: root.set_grid_view()
+
+        RecycleView:
+            id: rv
+            key_viewclass: "viewclass"
+            key_size: "height"
+            size_hint: 1, 1
+
+            # Default layout → will be replaced from Python
+            RecycleBoxLayout:
+                id: box_layout
+                orientation: "vertical"
+                padding: dp(10)
+                default_size: None, dp(48)
+                default_size_hint: 1, None
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(10)
+
+        # Hidden grid layout for later use
+        RecycleGridLayout:
+            id: grid_layout
+            cols: 3
+            padding: dp(10)
+            default_size: None, dp(120)
+            default_size_hint: 1, None
+            size_hint_y: None
+            height: self.minimum_height
+            spacing: dp(10)
+            opacity: 0   # not visible, just stored
+                   
+<FileItemList> :
+    MDListItemLeadingIcon:  # MDListItemLeadingAvatar
+        icon: root.icon
+    MDListItemHeadlineText:
+        text: root.text
+
+    MDListItemTrailingIcon:
+        icon: "dots-vertical"
+        on_touch_up:
+            if self.collide_point(*args[1].pos): root.tr()
+
+<FileItemCard>:
+    elevation: 4
+    radius: [12, ]
+    padding: "8dp"
+    orientation: "vertical"
+
+    MDBoxLayout:
+        orientation: "vertical"
+        
+        FitImage:
+            source: "assets/media/admin.png"   # your image
+            size_hint: 1, 0.8
+
+        MDBoxLayout:
+            size_hint: 1, 0.2
+            MDLabel:
+                size_hint_x: 0.9
+                pos_hint: {"center_y": 0.5}
+                text: root.text
+                halign: "left"
+                valign: "center"
+                shorten: True          
+                shorten_from: "right" 
+                max_lines: 1 
+                adaptive_height: True 
+
+            MDIconButton:
+                size_hint: None, None
+                size: dp(14), dp(14)
+                pos_hint: {"center_y": 0.5}
+                icon: "dots-vertical"
+                style: "standard"   
+                theme_font_size: "Custom"
+                font_size: "14sp"  
+
+# write screen
+<WriteScreen>:
+    MDBoxLayout:
+        orientation: "vertical"
+
+        # header part
+        MDCard:
+            size_hint: 1, None
+            height: dp(50)
+            radius: [0, ]
+            padding: dp(8)
+            MDBoxLayout:
+                MDIconButton:
+                    icon: "chevron-left"
+                    pos_hint: {"center_y": 0.5}
+                    on_release: app.screenswitch("base")
+
+                MDBoxLayout:
+                    size_hint_x: 1
+
+                MDIconButton:
+                    icon: "undo"
+                    pos_hint: {"center_y": 0.5}
+                MDIconButton:
+                    icon: "redo"
+                    pos_hint: {"center_y": 0.5}
+                MDIconButton:
+                    icon: "content-save-check-outline"
+                    pos_hint: {"center_y": 0.5}
+                MDIconButton:
+                    icon: "dots-vertical"
+                    pos_hint: {"center_y": 0.5}
+
+        # code or preview
+        MDBoxLayout:
+            size_hint: 1, None
+            height: dp(50)
+            padding: [8, ]
+
+            MDSegmentedButton :               
+                size_hint_x: 1
+                pos_hint: {"center_y": 0.5}
+
+                MDSegmentedButtonItem:
+                    active: True
+
+                    MDSegmentButtonLabel:
+                        text: "Code"
+
+                MDSegmentedButtonItem:
+
+                    MDSegmentButtonLabel:
+                        text: "Preview"
+
+        # editing part
+        MDScrollView:
+            do_scroll_x: False
+            size_hint: 1, 1            
+
+            # edit journal
+            MDStackLayout:
+                id: mainedit
+                padding: [8, ]
+                adaptive_height: True
+                size_hint_x: 1
+                #orientation: "vertical"
+                spacing: dp(8)                                                  
+                                 
+        # Edit buttons
+        MDBoxLayout:
+            id: optionslayout
+            size_hint: 1, None
+            height: dp(100)            
+            orientation: "vertical"
+            
+            # text options
+            MDCard:
+                id: textoptions
+                radius: [0, ]
+                padding: dp(8)
+                orientation: "vertical"
+                size_hint: 1, None
+                height: dp(0)
+                opacity: 0
+
+                MDBoxLayout:
+                    MDButton:
+                        style: "text"
+                        MDButtonText:
+                            text: "[b]B[/b]"
+                            markup: True
+                            font_style: "Body"
+                            role: "large"
+                    
+                    MDButton:
+                        style: "text"
+                        MDButtonText:
+                            text: "[i]I[/i]"
+                            markup: True
+                            font_style: "Body"
+                            role: "large"
+                    
+                    MDButton:
+                        style: "text"
+                        MDButtonText:
+                            text: "[u]U[/u]"
+                            markup: True
+                            font_style: "Body"
+                            role: "large"
+
+                MDBoxLayout:
+                    MDButton:
+                        style: "text"
+                        MDButtonText:
+                            text: "H"
+                            font_style: "Headline"
+                            role: "large"
+
+                    MDButton:
+                        style: "text"
+                        MDButtonText:
+                            text: "H"
+                            font_style: "Headline"
+                            role: "medium"
+
+                    MDButton:
+                        style: "text"
+                        MDButtonText:
+                            text: "H"
+                            font_style: "Headline"
+                            role: "small"
+
+                    MDButton:
+                        style: "text"
+                        MDButtonText:
+                            text: "P"
+                            font_style: "Body"
+                            role: "large"
+
+                    MDButton:
+                        style: "text"
+                        radius: [0,]
+                        MDButtonText:
+                            text: "[u]Font[/u]"
+                            markup: True
+
+            # image options
+            MDCard:
+                id: imageoptions
+                radius: [0, ]
+                padding: dp(8)
+                orientation: "horizontal"
+                size_hint: 1, None
+                height: dp(0)
+                opacity: 0
+
+                MDIconButton:
+                    icon: "image-outline"
+                    on_release: root.add_full_img()
+                
+                MDButton:
+                    style: "text"
+                    on_release: root.add_left_img()
+
+                    MDButtonIcon:
+                        icon: "image-outline"
+                    
+                    MDButtonText:
+                        text: "T"
+                
+                MDButton:
+                    style: "text" 
+                    on_release: root.add_right_img()                  
+                    
+                    MDButtonText:
+                        text: "T"
+                    
+                    MDButtonIcon:
+                        icon: "image-outline"
+
+            # video options
+            MDCard:
+                id: videooptions
+                radius: [0, ]
+                padding: dp(8)
+                orientation: "horizontal"
+                size_hint: 1, None
+                height: dp(0)
+                opacity: 0
+
+                MDIconButton:
+                    icon: "video-outline"
+                
+                MDButton:
+                    style: "text"
+
+                    MDButtonIcon:
+                        icon: "video-outline"
+                    
+                    MDButtonText:
+                        text: "T"
+                
+                MDButton:
+                    style: "text"                   
+                    
+                    MDButtonText:
+                        text: "T"
+                    
+                    MDButtonIcon:
+                        icon: "video-outline"
+
+            # music options
+            MDCard:
+                id: musicoptions
+                radius: [0, ]
+                padding: dp(8)
+                orientation: "horizontal"
+                size_hint: 1, None
+                height: dp(0)
+                opacity: 0
+
+                MDIconButton:
+                    icon: "music-box-outline"
+                
+                MDButton:
+                    style: "text"
+
+                    MDButtonIcon:
+                        icon: "music-box-outline"
+                    
+                    MDButtonText:
+                        text: "T"
+                
+                MDButton:
+                    style: "text"                   
+                    
+                    MDButtonText:
+                        text: "T"
+                    
+                    MDButtonIcon:
+                        icon: "music-box-outline"
+
+        # main buttons
+        MDCard:
+            size_hint: 1, None
+            height: dp(50)
+            radius: [0, ]
+            padding: dp(8)
+            MDStackLayout:               
+                MDIconButton:
+                    icon: "format-text"
+                    size_hint: 0.2, 1
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.openlayout("textoptions")
+                
+                MDIconButton:
+                    icon: "file-image-outline"
+                    size_hint: 0.2, 1
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.openlayout("imageoptions")
+                
+                MDIconButton:
+                    icon: "file-video-outline"
+                    size_hint: 0.2, 1
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.openlayout("videooptions")
+                
+                MDIconButton:
+                    icon: "file-music-outline"
+                    size_hint: 0.2, 1
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.openlayout("musicoptions")
+                
+                MDIconButton:
+                    icon: "pencil-outline"
+                    size_hint: 0.2, 1
+                    pos_hint: {"center_y": 0.5}
+
+
+<CustomFullTextInput>:
+    hint_text: "Write here"
+    multiline: True
+    size_hint_x: 1
+    size_hint_y: None
+    height: self.minimum_height
+    background_color: (0, 0, 0, 1) if app.theme == "Dark" else (1, 1, 1, 1)
+    foreground_color: (1, 1, 1, 1) if app.theme == "Dark" else (0, 0, 0, 1)
+
+<CustomTextInput>:
+    hint_text: "Write here"
+    multiline: True
+    size_hint_x: 0.5
+    size_hint_y: None
+    height: self.width * 3 / 4
+    background_color: (0, 0, 0, 1) if app.theme == "Dark" else (1, 1, 1, 1)
+    foreground_color: (1, 1, 1, 1) if app.theme == "Dark" else (0, 0, 0, 1)
+
+<CustomFullFitImage>:
+    source: "assets/media/admin.png"
+    size_hint_x: 1
+    size_hint_y: None
+    on_width: self.height = self.width * 3 / 4
+    fit_mode: "contain"
+
+    canvas.before:
+        Color:
+            rgba: (1, 1, 1, 1) if app.theme == "Dark" else (0, 0, 0, 1)
+        Line:
+            width: 2
+            rectangle: self.x, self.y, self.width, self.height
+
+<CustomFitImage>:
+    source: "assets/media/admin.png"
+    size_hint_x: 0.5
+    size_hint_y: None
+    on_width: self.height = self.width * 3 / 4
+    fit_mode: "contain"
+
+    canvas.before:
+        Color:
+            rgba: (1, 1, 1, 1) if app.theme == "Dark" else (0, 0, 0, 1)
+        Line:
+            width: 2
+            rectangle: self.x, self.y, self.width, self.height
